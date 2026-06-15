@@ -88,6 +88,42 @@ describe("Hedera mirror-node payment verification", () => {
     } satisfies Partial<PaymentVerificationError>);
   });
 
+  it("makes invisible memo differences visible without loosening exact matching", async () => {
+    const observedMemo = `${order.memo}\r\n`;
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify(
+          mirrorResponse({
+            memo_base64: Buffer.from(observedMemo).toString("base64"),
+          }),
+        ),
+        { status: 200 },
+      ),
+    );
+
+    try {
+      await verifyHederaPayment(
+        order,
+        "0.0.999@1700000000.123456789",
+        config,
+        { fetcher },
+      );
+      throw new Error("Expected memo verification to fail.");
+    } catch (error) {
+      expect(error).toBeInstanceOf(PaymentVerificationError);
+      const memoCheck = (error as PaymentVerificationError).checks.find(
+        (check) => check.key === "memo",
+      );
+
+      expect(memoCheck).toMatchObject({
+        passed: false,
+        expected: `${JSON.stringify(order.memo)} (${Buffer.byteLength(order.memo, "utf8")} UTF-8 bytes)`,
+        observed: `${JSON.stringify(observedMemo)} (${Buffer.byteLength(observedMemo, "utf8")} UTF-8 bytes)`,
+      });
+      expect(memoCheck?.observed).toContain("\\r\\n");
+    }
+  });
+
   it("fails closed when the recipient receives too little", async () => {
     const fetcher = vi.fn().mockResolvedValue(
       new Response(

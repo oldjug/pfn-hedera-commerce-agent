@@ -32,6 +32,10 @@ function decodeMemo(encodedMemo?: string | null) {
     .replace(/\0+$/g, "");
 }
 
+function describeMemo(memo: string) {
+  return `${JSON.stringify(memo)} (${Buffer.byteLength(memo, "utf8")} UTF-8 bytes)`;
+}
+
 function observeRecipientAmount(
   transaction: MirrorTransaction,
   recipientAccountId: string,
@@ -92,8 +96,8 @@ export async function verifyHederaPayment(
       key: "memo",
       label: "Order memo",
       passed: observedMemo === order.memo,
-      expected: order.memo,
-      observed: observedMemo || "No memo",
+      expected: describeMemo(order.memo),
+      observed: observedMemo ? describeMemo(observedMemo) : "No memo",
     },
   ];
 
