@@ -1,36 +1,165 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pro File Commerce Unlock Agent
 
-## Getting Started
+A standalone Hedera bounty demo that applies one narrow PFN commerce pattern:
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+agent -> payment request -> Hedera payment proof -> unlock -> receipt/proof
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The product is a gated **Store Manager Starter Pack**. The demo creates an HBAR
+payment request for Hedera testnet, verifies the submitted transaction through
+the public mirror node, unlocks local digital content, and issues a receipt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This is not PFN core runtime and does not implement Profile NFT minting,
+cross-chain rails, custody, arbitrage, or a full Store Manager.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Why it fits the Hedera Commerce Agent bounty
 
-## Learn More
+The agent turns a protected digital service into a Hedera-native commerce flow:
+it prepares an HBAR payment request, keeps signing in the customer's wallet,
+uses Hedera mirror-node evidence as the unlock authority, and produces a
+receipt tied to the consensus transaction. Hedera is the payment and proof
+rail, not a decorative network label.
 
-To learn more about Next.js, take a look at the following resources:
+## Safety model
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Testnet only.
+- No private key, seed phrase, wallet session, or custodial account.
+- The customer sends HBAR from a wallet they control.
+- Payment verification checks transaction success, crypto-transfer type,
+  recipient, minimum amount, and exact order memo.
+- Order and verification state use expiring server-signed tokens. No database is
+  required.
+- Content unlock requires a valid signed verification token containing all
+  successful proof checks.
+- HCS proof is optional. When a topic is configured, the demo reports that an
+  external signer is required. It never pretends that a message was submitted.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo limitation
 
-## Deploy on Vercel
+The sprint is intentionally stateless and has no database. A valid transaction
+can therefore be submitted again with the same signed order before its
+verification authorization expires, but it only unlocks the same starter pack.
+A production commerce system must persist and reject previously consumed
+transaction IDs or receipt IDs.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16 App Router
+- React 19
+- Hedera Agent Kit 4 in `RETURN_BYTES` mode
+- Hiero SDK peer dependency
+- Hedera testnet mirror node REST API
+- Vitest
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create `.env.local` from `.env.example`.
+
+3. Set a real Hedera testnet recipient account and a random signing secret:
+
+   ```dotenv
+   HEDERA_NETWORK=testnet
+   HEDERA_RECIPIENT_ACCOUNT_ID=0.0.1234567
+   HEDERA_PAYMENT_AMOUNT_HBAR=1
+   HEDERA_MIRROR_NODE_URL=https://testnet.mirrornode.hedera.com
+   ORDER_SIGNING_SECRET=replace-with-at-least-32-random-characters
+   HEDERA_PROOF_TOPIC_ID=
+   ```
+
+   Do not add a Hedera private key. The application neither needs nor accepts
+   one.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open `http://localhost:3000`.
+
+## Demo flow
+
+1. Select **Request starter pack**.
+2. Send the displayed HBAR amount to the displayed testnet recipient.
+3. Include the exact order memo.
+4. Paste the Hedera transaction ID.
+5. Select **Verify**.
+6. After all mirror-node checks pass, select **Unlock starter pack**.
+7. Review the gated content and receipt/proof card.
+
+The API can also be exercised directly:
+
+- `POST /api/agent`
+- `POST /api/orders/create`
+- `POST /api/orders/verify`
+- `POST /api/orders/unlock`
+
+## API outline
+
+Create:
+
+```json
+{
+  "message": "Create a payment request for the Store Manager Starter Pack."
+}
+```
+
+Verify:
+
+```json
+{
+  "message": "Verify this Hedera transaction as paid.",
+  "orderToken": "<signed order token>",
+  "transactionId": "0.0.123@1700000000.123456789"
+}
+```
+
+Unlock:
+
+```json
+{
+  "message": "Unlock and deliver the paid starter pack.",
+  "verificationToken": "<signed verification token>"
+}
+```
+
+## Verification
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+## HCS proof status
+
+The receipt model prepares a deterministic SHA-256 proof hash. If
+`HEDERA_PROOF_TOPIC_ID` is configured, the receipt marks the proof
+`manual_signer_required`. Actual HCS submission is intentionally outside this
+no-custody sprint because topic submission needs an authorized payer/signature.
+
+## Hedera tool feedback
+
+Required Agent Kit feedback:
+[lightweight no-custody commerce verification path](https://github.com/hashgraph/hedera-agent-kit-js/issues/930).
+
+## Bounty submission checklist
+
+- [x] Publish the public GitHub repository.
+- [x] File Hedera Agent Kit feedback.
+- [ ] Configure a real Hedera testnet recipient.
+- [ ] Run the complete HBAR payment and unlock flow.
+- [ ] Capture the mirror-node transaction proof.
+- [ ] Capture the unlocked content and receipt card.
+- [ ] Deploy the hosted demo with server-only environment values.
+- [ ] Confirm no private key appears in source, logs, or environment examples.
+- [ ] Record HCS as optional/signer-required unless a safe external signing flow
+      is added in a later lane.
