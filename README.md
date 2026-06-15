@@ -100,6 +100,34 @@ The API can also be exercised directly:
 - `POST /api/orders/create`
 - `POST /api/orders/verify`
 - `POST /api/orders/unlock`
+- `GET /api/hedera/capabilities`
+
+## Hedera AI Studio coverage
+
+The capability endpoint reports the demo's current integration truth:
+
+```json
+{
+  "agentKit": {
+    "status": "included"
+  },
+  "paymentPath": {
+    "status": "active",
+    "detail": "HBAR payment request verified through the Hedera testnet mirror node."
+  },
+  "hcsProof": {
+    "status": "manual_signer_required"
+  },
+  "x402": {
+    "status": "documented_future_path",
+    "detail": "The current demo does not perform HTTP 402 facilitator verification or settlement."
+  }
+}
+```
+
+This is an honest coverage statement, not a claim that every Hedera AI Studio
+component is active. The live path in this sprint is HBAR payment proof through
+the mirror node. HCS needs an external signer, and x402 settlement is not wired.
 
 ## API outline
 
