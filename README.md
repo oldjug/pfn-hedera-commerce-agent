@@ -10,6 +10,9 @@ The product is a gated **Store Manager Starter Pack**. The demo creates an HBAR
 payment request for Hedera testnet, verifies the submitted transaction through
 the public mirror node, unlocks local digital content, and issues a receipt.
 
+Hosted demo:
+[pfn-hedera-commerce-agent.vercel.app](https://pfn-hedera-commerce-agent.vercel.app)
+
 This is not PFN core runtime and does not implement Profile NFT minting,
 cross-chain rails, custody, arbitrage, or a full Store Manager.
 
@@ -183,11 +186,11 @@ Required Agent Kit feedback:
 
 - [x] Publish the public GitHub repository.
 - [x] File Hedera Agent Kit feedback.
-- [ ] Configure a real Hedera testnet recipient.
+- [x] Configure the real Hedera testnet recipient.
+- [x] Deploy the hosted demo with server-only environment values.
+- [x] Confirm no private key appears in source, logs, or environment examples.
 - [ ] Run the complete HBAR payment and unlock flow.
 - [ ] Capture the mirror-node transaction proof.
 - [ ] Capture the unlocked content and receipt card.
-- [ ] Deploy the hosted demo with server-only environment values.
-- [ ] Confirm no private key appears in source, logs, or environment examples.
 - [ ] Record HCS as optional/signer-required unless a safe external signing flow
       is added in a later lane.
