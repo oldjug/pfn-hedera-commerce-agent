@@ -5,6 +5,17 @@ A standalone Hedera bounty demo that applies one narrow PFN commerce pattern:
 ```text
 agent -> payment request -> Hedera payment proof -> unlock -> receipt/proof
 ```
+# PFN Hedera Commerce Agent
+
+Public demo repository for ProfileNFT / PFN guarded commerce agent workflows.
+
+## Copyright and License Notice
+
+Copyright © 2026 Oldjug / Pro File NFT LLC. All rights reserved.
+
+This repository is publicly viewable for demonstration, review, and reference only.
+
+No license is granted to copy, modify, redistribute, sublicense, commercialize, deploy, or reuse thi
 
 The product is a gated **Store Manager Starter Pack**. The demo creates an HBAR
 payment request for Hedera testnet, verifies the submitted transaction through
